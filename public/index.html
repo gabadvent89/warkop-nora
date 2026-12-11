@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warung Daun Pisang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.menuLayout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media (max-width:920px){.menuLayout{grid-template-columns:minmax(0,1fr)}.sideCart{display:none}}
+.sideCart{position:sticky;top:64px}
+.catbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.search{flex:1;min-width:180px;border-radius:999px!important;padding:6px 14px!important;background:var(--surface)!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.dish{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.dish.habis{opacity:.55}
+.art{height:120px;position:relative;overflow:hidden;background:var(--brand)}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.art .ini{position:absolute;left:14px;bottom:8px;font-family:var(--display);font-weight:800;font-size:40px;color:rgba(255,255,255,.9);line-height:1}
+.art .tag{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.45);color:#fff;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+.bd{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.bd h3{font-size:16px;font-weight:800}
+.bd p{margin:0;color:var(--muted);font-size:13.5px;flex:1}
+.ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.price{font-weight:800;font-size:16px}
+.add{background:var(--brand);color:var(--on-brand);border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+.payLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start}
+@media (max-width:920px){.payLayout{grid-template-columns:minmax(0,1fr)}}
+.code{font-family:var(--display);font-size:32px;font-weight:800;letter-spacing:.04em}
+.payBox{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--bg);border-radius:12px;padding:14px}
+.main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;margin-top:20px}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.charts{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}
+.charts .wide{grid-column:1/-1}
+@media (max-width:640px){.charts{grid-template-columns:minmax(0,1fr)}}
+.chartbox{position:relative;height:240px}
+.item{display:grid;grid-template-columns:4px minmax(0,1fr);gap:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 0;background:var(--bg)}
+.item .meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:12.5px;color:var(--muted)}
+.item .who{font-weight:700;color:var(--ink);font-size:14px}
+.item p{margin:6px 0 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1 id="rNama">Warung Daun Pisang</h1>
+      <p><span id="rTagline">Masakan rumahan Nusantara</span> · <span id="rJam">Buka setiap hari</span></p>
+    </div>
+    <a class="badge" href="/admin">Masuk admin</a>
+  </div>
+</header>
+<nav class="tabs" aria-label="Menu utama">
+  <div class="wrap">
+    <a href="#menu" data-view="menu">Menu</a>
+    <a href="#bayar" data-view="bayar">Keranjang &amp; bayar <span class="cnt num" id="navCnt" hidden>0</span></a>
+    <a href="#saran" data-view="saran">Kotak saran &amp; grafik</a>
+  </div>
+</nav>
+
+<main>
+<section class="view wrap" id="v-menu">
+  <div class="menuLayout">
+    <div>
+      <div class="catbar" id="catbar"><input class="search" id="search" type="search" placeholder="Cari menu…" aria-label="Cari menu"></div>
+      <div class="grid" id="grid"><div class="empty">Memuat menu…</div></div>
+    </div>
+    <aside class="card sideCart" aria-label="Ringkasan keranjang">
+      <h2 style="font-size:18px">Keranjang</h2>
+      <p class="hint">Tambah menu, lalu lanjut ke pembayaran.</p>
+      <div id="miniCart"></div>
+    </aside>
+  </div>
+</section>
+
+<section class="view wrap" id="v-bayar" hidden>
+  <div class="payLayout">
+    <div class="card">
+      <h2 style="font-size:20px">Keranjang Anda</h2>
+      <p class="hint">Ubah jumlah atau hapus menu sebelum membayar.</p>
+      <div id="cartLines"></div>
+      <div class="tot" id="totals"></div>
+    </div>
+    <div class="card" id="checkoutCard">
+      <h2 style="font-size:20px">Pembayaran</h2>
+      <p class="hint">Isi data pesanan dan pilih cara bayar.</p>
+      <form id="payForm" novalidate>
+        <label class="f" for="pNama">Nama pemesan<input type="text" id="pNama" maxlength="50" autocomplete="name" placeholder="Nama Anda"></label>
+        <div class="f"><span id="tipeLbl">Jenis pesanan</span>
+          <div class="seg" role="radiogroup" aria-labelledby="tipeLbl">
+            <label><input type="radio" name="tipe" value="Makan di tempat" checked><span>Makan di tempat</span></label>
+            <label><input type="radio" name="tipe" value="Bawa pulang"><span>Bawa pulang</span></label>
+          </div>
+        </div>
+        <label class="f" for="pMeja" id="mejaWrap">Nomor meja<input type="number" id="pMeja" min="1" max="999" placeholder="Contoh: 7"></label>
+        <div class="f"><span id="metodeLbl">Cara bayar</span>
+          <div class="seg" role="radiogroup" aria-labelledby="metodeLbl" id="metodeSeg">
+            <label><input type="radio" name="metode" value="QRIS" checked><span>QRIS<small>GoPay, OVO, DANA, m-banking</small></span></label>
+            <label><input type="radio" name="metode" value="Transfer bank"><span>Transfer<small>Ke rekening restoran</small></span></label>
+            <label id="tunaiOpt"><input type="radio" name="metode" value="Tunai di kasir"><span>Tunai<small>Bayar di kasir</small></span></label>
+          </div>
+        </div>
+        <label class="f" for="pCatatan">Catatan (opsional)<textarea id="pCatatan" maxlength="200" placeholder="Contoh: sambal dipisah, tidak pedas"></textarea></label>
+        <button class="btn" type="submit" id="payBtn">Buat pesanan</button>
+        <div class="msg" id="pMsg" role="status"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="view wrap" id="v-saran" hidden>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Total saran</div><div class="val num" id="kTotal">0</div><div class="sub">semua waktu</div></div>
+    <div class="kpi"><div class="lbl">Rata-rata kepuasan</div><div class="val num" id="kAvg">–</div><div class="sub">dari skala 5 bintang</div></div>
+    <div class="kpi"><div class="lbl">Pelanggan puas</div><div class="val num" id="kPuas">–</div><div class="sub">nilai 4 atau 5</div></div>
+    <div class="kpi"><div class="lbl">Saran bulan ini</div><div class="val num" id="kMonth">0</div><div class="sub" id="kMonthName"></div></div>
+  </div>
+  <div class="main">
+    <div class="card">
+      <h2 style="font-size:18px">Kirim saran</h2>
+      <p class="hint">Bagaimana pengalaman makan Anda? Nama boleh dikosongkan.</p>
+      <form id="sForm" novalidate>
+        <label class="f" for="sNama">Nama (opsional)<input type="text" id="sNama" maxlength="60" placeholder="Anonim"></label>
+        <label class="f" for="sKat">Aspek yang dinilai<select id="sKat"></select></label>
+        <div class="f"><span id="starTitle">Nilai pelayanan</span>
+          <div class="stars" id="stars" role="radiogroup" aria-labelledby="starTitle"></div>
+          <span style="font-size:13px;color:var(--muted)" id="starLbl">Pilih 1–5 bintang</span>
+        </div>
+        <label class="f" for="sIsi">Saran atau masukan<textarea id="sIsi" maxlength="500" placeholder="Contoh: Sambalnya enak, tapi pesanan datang agak lama."></textarea></label>
+        <button class="btn alt" type="submit">Kirim saran</button>
+        <div class="msg" id="sMsg" role="status"></div>
+      </form>
+    </div>
+    <div class="charts">
+      <div class="card wide"><h2 style="font-size:18px">Kepuasan per aspek layanan</h2><p class="hint">Rata-rata nilai bintang tiap aspek.</p><div class="chartbox"><canvas id="cKat" role="img" aria-label="Rata-rata kepuasan per aspek"></canvas></div></div>
+      <div class="card"><h2 style="font-size:18px">Tren kepuasan</h2><p class="hint">Rata-rata per bulan, 6 bulan terakhir.</p><div class="chartbox"><canvas id="cTren" role="img" aria-label="Tren kepuasan bulanan"></canvas></div></div>
+      <div class="card"><h2 style="font-size:18px">Sebaran nilai</h2><p class="hint">Jumlah saran per nilai bintang.</p><div class="chartbox"><canvas id="cDist" role="img" aria-label="Sebaran nilai bintang"></canvas></div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h2 style="font-size:18px">Saran terbaru</h2><p class="hint">20 saran terakhir.</p>
+    <div style="display:grid;gap:10px" id="items"></div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script type="module">
+import { rp, BULAN, BULAN_PANJANG, ASPEK, fmtTgl, css, $, el, config, supabase, qrSvg, colorFor } from "/common.js";
+
+let MENU = [], SETTINGS = {}, SARAN = [], sb = null;
+let cart = {}; try { cart = JSON.parse(localStorage.getItem("warung-cart") || "{}") || {}; } catch {}
+const saveCart = () => { try { localStorage.setItem("warung-cart", JSON.stringify(cart)); } catch {} };
+
+/* ---------- navigasi ---------- */
+const VIEWS = ["menu", "bayar", "saran"];
+function route() {
+  const h = location.hash.slice(1); const v = VIEWS.includes(h) ? h : "menu";
+  VIEWS.forEach((x) => ($("v-" + x).hidden = x !== v));
+  document.querySelectorAll("nav.tabs a").forEach((a) => a.dataset.view === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (v === "saran") renderCharts();
+}
+addEventListener("hashchange", route);
+
+/* ---------- menu ---------- */
+let kat = "Semua", q = "";
+function renderCats() {
+  const cats = ["Semua", ...new Set(MENU.map((m) => m.kategori))];
+  const bar = $("catbar"); bar.querySelectorAll(".chip").forEach((c) => c.remove());
+  cats.reverse().forEach((k) => bar.prepend(el("button", { type: "button", className: "chip", "aria-pressed": String(k === kat),
+    onclick: () => { kat = k; renderCats(); renderMenu(); } }, k)));
+}
+$("search").addEventListener("input", (e) => { q = e.target.value.toLowerCase(); renderMenu(); });
+function setQty(id, n) { cart[id] = Math.max(0, Math.min(50, n)); if (!cart[id]) delete cart[id]; saveCart(); renderMenu(); renderCart(); }
+const qtyCtl = (id, n) => el("div", { className: "qty" },
+  el("button", { type: "button", "aria-label": "Kurangi", onclick: () => setQty(id, n - 1) }, "−"),
+  el("span", { className: "num" }, n),
+  el("button", { type: "button", "aria-label": "Tambah", onclick: () => setQty(id, n + 1) }, "+"));
+function renderMenu() {
+  const g = $("grid"); g.textContent = "";
+  const list = MENU.filter((m) => (kat === "Semua" || m.kategori === kat) && (m.nama + " " + m.deskripsi).toLowerCase().includes(q));
+  if (!list.length) g.append(el("div", { className: "empty" }, MENU.length ? "Menu tidak ditemukan." : "Belum ada menu. Tambahkan dari halaman admin."));
+  for (const m of list) {
+    const art = el("div", { className: "art" });
+    if (m.foto_url && /^https:\/\//.test(m.foto_url)) art.append(el("img", { src: m.foto_url, alt: m.nama, loading: "lazy" }));
+    else art.append(el("span", { className: "ini" }, m.nama.split(" ").slice(0, 2).map((w) => w[0].toUpperCase()).join("")));
+    if (m.tag) art.append(el("span", { className: "tag" }, m.tag));
+    const n = cart[m.id] || 0;
+    const act = !m.tersedia ? el("span", { className: "pill bad" }, "Habis")
+      : n ? qtyCtl(m.id, n) : el("button", { type: "button", className: "add", onclick: () => setQty(m.id, 1) }, "+ Tambah");
+    g.append(el("article", { className: "dish" + (m.tersedia ? "" : " habis") }, art,
+      el("div", { className: "bd" }, el("h3", {}, m.nama), el("p", {}, m.deskripsi),
+        el("div", { className: "ft" }, el("span", { className: "price num" }, rp(m.harga)), act))));
+  }
+}
+
+/* ---------- keranjang ---------- */
+const cartItems = () => Object.entries(cart).map(([id, n]) => { const m = MENU.find((x) => x.id === id); return m && m.tersedia && n > 0 ? { ...m, n } : null; }).filter(Boolean);
+function sums() { const sub = cartItems().reduce((a, x) => a + x.harga * x.n, 0); const pj = Math.round(sub * Number(SETTINGS.pajak_persen || 0) / 100); return { sub, pj, total: sub + pj, count: cartItems().reduce((a, x) => a + x.n, 0) }; }
+function totalsInto(box) {
+  const s = sums(); box.textContent = "";
+  box.append(el("div", {}, el("span", {}, "Subtotal"), el("span", { className: "num" }, rp(s.sub))),
+    el("div", {}, el("span", {}, `Pajak restoran (${Number(SETTINGS.pajak_persen || 0)}%)`), el("span", { className: "num" }, rp(s.pj))),
+    el("div", { className: "grand" }, el("span", {}, "Total"), el("span", { className: "num" }, rp(s.total))));
+}
+function renderCart() {
+  const s = sums(); $("navCnt").textContent = s.count; $("navCnt").hidden = !s.count;
+  const mini = $("miniCart"); mini.textContent = "";
+  if (!s.count) mini.append(el("div", { className: "empty" }, "Keranjang masih kosong."));
+  else {
+    cartItems().forEach((x) => mini.append(el("div", { className: "line", style: "grid-template-columns:minmax(0,1fr) auto" }, el("div", { className: "nm" }, x.n + "× " + x.nama), el("div", { className: "num" }, rp(x.harga * x.n)))));
+    const t = el("div", { className: "tot" }); totalsInto(t); mini.append(t, el("a", { href: "#bayar", className: "btn", style: "display:block;margin-top:14px" }, "Lanjut ke pembayaran"));
+  }
+  const cl = $("cartLines"); cl.textContent = "";
+  if (!s.count) cl.append(el("div", { className: "empty" }, "Keranjang masih kosong. ", el("a", { href: "#menu", style: "color:var(--brand);font-weight:700" }, "Lihat menu")));
+  cartItems().forEach((x) => cl.append(el("div", { className: "line" },
+    el("div", {}, el("div", { className: "nm" }, x.nama), el("div", { className: "sub num" }, rp(x.harga) + " / porsi")),
+    qtyCtl(x.id, x.n), el("div", { className: "num", style: "font-weight:700" }, rp(x.harga * x.n)))));
+  totalsInto($("totals"));
+  $("payBtn").disabled = !s.count;
+}
+
+/* ---------- pembayaran ---------- */
+const toggleMeja = () => ($("mejaWrap").hidden = document.querySelector('input[name="tipe"]:checked').value !== "Makan di tempat");
+document.querySelectorAll('input[name="tipe"]').forEach((r) => r.addEventListener("change", toggleMeja));
+
+$("payForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = $("pMsg"); msg.className = "msg"; msg.textContent = "";
+  const body = {
+    nama: $("pNama").value.trim(),
+    tipe: document.querySelector('input[name="tipe"]:checked').value,
+    meja: $("pMeja").value,
+    metode: document.querySelector('input[name="metode"]:checked').value,
+    catatan: $("pCatatan").value.trim(),
+    items: cartItems().map((x) => ({ id: x.id, n: x.n })),
+  };
+  if (body.nama.length < 2) { msg.className = "msg err"; msg.textContent = "Isi nama pemesan."; return; }
+  if (body.tipe === "Makan di tempat" && !(+body.meja >= 1)) { msg.className = "msg err"; msg.textContent = "Isi nomor meja."; return; }
+  $("payBtn").disabled = true; $("payBtn").textContent = "Membuat pesanan…";
+  try {
+    const r = await fetch("/api/create-order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const o = await r.json();
+    if (!r.ok) throw new Error(o.error || "Pesanan gagal dibuat.");
+    cart = {}; saveCart(); renderMenu(); renderCart(); showReceipt(o);
+  } catch (err) {
+    msg.className = "msg err"; msg.textContent = err.message;
+    $("payBtn").disabled = false; $("payBtn").textContent = "Buat pesanan";
+  }
+});
+
+function showReceipt(o) {
+  const card = $("checkoutCard"); card.textContent = "";
+  const status = el("span", { className: "pill wait" }, "Menunggu pembayaran");
+  const box = el("div", { className: "payBox" });
+  const p = o.payment;
+  if (p.metode === "QRIS") {
+    if (p.qr_string) box.append(qrSvg(p.qr_string, 220));
+    else if (p.qr_image_url) box.append(el("img", { src: p.qr_image_url, alt: "Kode QRIS", width: 220, height: 220, style: "background:#fff;border-radius:10px" }));
+    box.append(el("div", { style: "display:grid;gap:4px;max-width:260px" },
+      el("b", {}, "Scan untuk bayar " + rp(o.total)),
+      el("span", { style: "font-size:13px;color:var(--muted)" }, "Pakai GoPay, OVO, DANA, ShopeePay, LinkAja atau m-banking. Nominal sudah terisi otomatis."),
+      p.otomatis ? el("span", { style: "font-size:13px;color:var(--muted)" }, "Status akan berubah otomatis setelah pembayaran berhasil.")
+                 : el("span", { style: "font-size:13px;color:var(--muted)" }, "Tunjukkan bukti bayar ke kasir.")));
+  } else if (p.metode === "Transfer bank") {
+    box.append(el("div", { style: "display:grid;gap:4px" }, el("b", {}, "Transfer " + rp(o.total)), el("span", { style: "white-space:pre-line" }, p.info),
+      el("span", { style: "font-size:13px;color:var(--muted)" }, "Tulis kode " + o.kode + " di berita transfer, lalu tunjukkan bukti ke kasir.")));
+  } else {
+    box.append(el("div", { style: "display:grid;gap:4px" }, el("b", {}, "Bayar tunai " + rp(o.total) + " di kasir"), el("span", { style: "font-size:13px;color:var(--muted)" }, "Sebutkan kode pesanan saat membayar.")));
+  }
+  card.append(el("div", { style: "display:grid;gap:14px" },
+    el("h2", { style: "font-size:20px" }, "Pesanan dibuat"),
+    el("div", { className: "code" }, o.kode),
+    el("div", {}, o.nama + " · " + o.tipe + (o.meja ? " · Meja " + o.meja : "") + " · Total " + rp(o.total)),
+    el("div", {}, "Status: ", status), box,
+    el("button", { type: "button", className: "btn alt", onclick: () => { location.hash = "#menu"; location.reload(); } }, "Pesan lagi")));
+
+  // cek status berkala (berguna untuk Midtrans otomatis & saat kasir menandai lunas)
+  let tries = 0;
+  const timer = setInterval(async () => {
+    if (++tries > 180) return clearInterval(timer);
+    try {
+      const r = await fetch("/api/order-status?kode=" + encodeURIComponent(o.kode)); const s = await r.json();
+      if (s.status === "lunas") { status.className = "pill ok"; status.textContent = "Lunas, terima kasih!"; clearInterval(timer); }
+      if (s.status === "batal") { status.className = "pill bad"; status.textContent = "Dibatalkan"; clearInterval(timer); }
+    } catch {}
+  }, 5000);
+}
+
+/* ---------- kotak saran ---------- */
+let nilai = 0;
+ASPEK.forEach((k) => $("sKat").append(el("option", { value: k }, k)));
+const LBL = ["", "Sangat buruk", "Buruk", "Cukup", "Baik", "Sangat baik"];
+for (let i = 1; i <= 5; i++) $("stars").append(el("button", { type: "button", role: "radio", "aria-checked": "false", "aria-label": i + " bintang, " + LBL[i], onclick: () => setNilai(i) }, "★"));
+function setNilai(v) { nilai = v; [...$("stars").children].forEach((b, i) => { b.classList.toggle("on", i < v); b.setAttribute("aria-checked", String(i + 1 === v)); }); $("starLbl").textContent = v ? v + " bintang · " + LBL[v] : "Pilih 1–5 bintang"; }
+$("sForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); const msg = $("sMsg"); msg.className = "msg";
+  const isi = $("sIsi").value.trim();
+  if (!nilai) { msg.className = "msg err"; msg.textContent = "Pilih nilai bintang dulu."; return; }
+  if (isi.length < 5) { msg.className = "msg err"; msg.textContent = "Tulis saran minimal 5 karakter."; return; }
+  const { error } = await sb.from("saran").insert({ nama: $("sNama").value.trim().slice(0, 60) || "Anonim", kategori: $("sKat").value, nilai, isi: isi.slice(0, 500) });
+  if (error) { msg.className = "msg err"; msg.textContent = "Saran gagal dikirim. Coba lagi."; return; }
+  msg.className = "msg ok"; msg.textContent = "Terima kasih! Saran Anda sudah tercatat."; e.target.reset(); setNilai(0); loadSaran();
+});
+async function loadSaran() {
+  const { data } = await sb.from("saran").select("nama,kategori,nilai,isi,created_at").order("created_at", { ascending: false }).limit(2000);
+  SARAN = (data || []).map((x) => ({ ...x, waktu: new Date(x.created_at).getTime() }));
+  renderSaran();
+}
+function renderSaran() {
+  const d = SARAN, n = d.length, now = new Date();
+  $("kTotal").textContent = n;
+  $("kAvg").textContent = n ? (d.reduce((a, x) => a + x.nilai, 0) / n).toFixed(2).replace(".", ",") : "–";
+  $("kPuas").textContent = n ? Math.round(d.filter((x) => x.nilai >= 4).length / n * 100) + "%" : "–";
+  $("kMonth").textContent = d.filter((x) => { const t = new Date(x.waktu); return t.getMonth() === now.getMonth() && t.getFullYear() === now.getFullYear(); }).length;
+  $("kMonthName").textContent = BULAN_PANJANG[now.getMonth()] + " " + now.getFullYear();
+  const box = $("items"); box.textContent = "";
+  if (!n) box.append(el("div", { className: "empty" }, "Belum ada saran. Jadilah yang pertama!"));
+  d.slice(0, 20).forEach((x) => box.append(el("article", { className: "item" }, el("div", { style: "background:" + colorFor(x.nilai) + ";border-radius:0 4px 4px 0" }),
+    el("div", {}, el("div", { className: "meta" }, el("span", { className: "who" }, x.nama), el("span", { className: "pill" }, x.kategori),
+      el("span", { className: "st", "aria-label": x.nilai + " bintang" }, "★".repeat(x.nilai) + "☆".repeat(5 - x.nilai)), el("span", {}, fmtTgl(x.waktu))),
+      el("p", {}, x.isi)))));
+  renderCharts();
+}
+let charts = {};
+function renderCharts() {
+  if (!window.Chart || $("v-saran").hidden) return;
+  const d = SARAN, grid = css("--line"), brand = css("--brand"), accent = css("--accent");
+  Chart.defaults.font.family = css("--font"); Chart.defaults.color = css("--muted");
+  const avg = (s) => s.length ? +(s.reduce((a, x) => a + x.nilai, 0) / s.length).toFixed(2) : null;
+  const avgK = ASPEK.map((k) => avg(d.filter((x) => x.kategori === k)) || 0);
+  const now = new Date(), months = []; for (let i = 5; i >= 0; i--) months.push(new Date(now.getFullYear(), now.getMonth() - i, 1));
+  const tren = months.map((m) => avg(d.filter((x) => { const t = new Date(x.waktu); return t.getMonth() === m.getMonth() && t.getFullYear() === m.getFullYear(); })));
+  const dist = [1, 2, 3, 4, 5].map((v) => d.filter((x) => x.nilai === v).length);
+  Object.values(charts).forEach((c) => c.destroy()); charts = {};
+  const y5 = { min: 0, max: 5, ticks: { stepSize: 1 }, grid: { color: grid }, border: { display: false } };
+  const noGrid = { grid: { display: false }, border: { display: false } };
+  charts.k = new Chart($("cKat"), { type: "bar", data: { labels: ASPEK, datasets: [{ data: avgK, backgroundColor: avgK.map(colorFor), borderRadius: 6, maxBarThickness: 40 }] },
+    options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: y5, y: noGrid } } });
+  charts.t = new Chart($("cTren"), { type: "line", data: { labels: months.map((m) => BULAN[m.getMonth()]), datasets: [{ data: tren, borderColor: brand, backgroundColor: brand + "22", fill: true, tension: .3, spanGaps: true, pointRadius: tren.map((_, i) => i === 5 ? 5 : 3), pointBackgroundColor: tren.map((_, i) => i === 5 ? accent : brand) }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ...y5, min: 1 }, x: noGrid } } });
+  charts.d = new Chart($("cDist"), { type: "bar", data: { labels: ["1★", "2★", "3★", "4★", "5★"], datasets: [{ data: dist, backgroundColor: [1, 2, 3, 4, 5].map(colorFor), borderRadius: 6, maxBarThickness: 40 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: grid }, border: { display: false } }, x: noGrid } } });
+}
+
+/* ---------- mulai ---------- */
+route(); toggleMeja(); renderCart();
+try {
+  sb = await supabase();
+  const [{ data: set }, { data: menu, error }] = await Promise.all([
+    sb.from("settings").select("nama_restoran,tagline,jam_buka,pajak_persen,terima_tunai").eq("id", 1).single(),
+    sb.from("menu").select("*").order("urutan").order("nama"),
+  ]);
+  if (error) throw error;
+  SETTINGS = set || {}; MENU = menu || [];
+  if (SETTINGS.nama_restoran) { $("rNama").textContent = SETTINGS.nama_restoran; document.title = SETTINGS.nama_restoran; }
+  $("rTagline").textContent = SETTINGS.tagline || ""; $("rJam").textContent = SETTINGS.jam_buka || "";
+  $("tunaiOpt").hidden = SETTINGS.terima_tunai === false;
+  renderCats(); renderMenu(); renderCart(); loadSaran();
+} catch (e) {
+  $("grid").textContent = ""; $("grid").append(el("div", { className: "empty" }, "Gagal memuat data: " + e.message));
+}
+</script>
+</body>
+</html>

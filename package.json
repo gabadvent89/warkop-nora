@@ -1,0 +1,11 @@
+{
+  "name": "warung-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web restoran: menu, pemesanan, pembayaran QRIS, kotak saran dan grafik pelayanan (Supabase + Vercel)",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@supabase/supabase-js": "2.45.4"
+  }
+}
